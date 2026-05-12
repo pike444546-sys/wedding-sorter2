@@ -1,0 +1,34 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pyinstaller Pillow imagehash piexif tqdm
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --console --name "WeddingPhotoSorter" wedding_photo_sorter.py
+
+      - name: Upload EXE as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeddingPhotoSorter-Windows
+          path: dist/WeddingPhotoSorter.exe
+          retention-days: 30
